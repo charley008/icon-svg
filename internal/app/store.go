@@ -177,6 +177,8 @@ func newIndex(library fs.FS) (*Store, error) {
 	return newIndexFile(library, ":memory:")
 }
 
+const catalogPragmas = `PRAGMA foreign_keys=ON; PRAGMA busy_timeout=10000; PRAGMA temp_store=FILE; PRAGMA cache_size=-1024; PRAGMA mmap_size=0;`
+
 // Production uses a persistent, rebuildable metadata index with a small page
 // cache. SVG bodies stay in the library and are verified when opened.
 func newIndexFile(library fs.FS, file string) (*Store, error) {
@@ -200,7 +202,7 @@ func newIndexFile(library fs.FS, file string) (*Store, error) {
 			}
 		}
 	}()
-	if _, e = db.Exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=10000; PRAGMA temp_store=FILE; PRAGMA cache_size=-1024; PRAGMA mmap_size=0;`); e != nil {
+	if _, e = db.Exec(catalogPragmas); e != nil {
 		return nil, e
 	}
 	var version int

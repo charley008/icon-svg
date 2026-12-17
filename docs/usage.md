@@ -34,7 +34,7 @@ docker compose pull
 docker compose up -d
 ```
 
-默认使用 `latest`，固定版本可将 Compose 中的镜像改为 `charley008/icon-svg:1.0.8`。更新和迁移前请备份素材与数据，保留原来的两个挂载目录。
+默认使用 `latest`，固定版本可将 Compose 中的镜像改为 `charley008/icon-svg:1.0.9`。更新和迁移前请备份素材与数据，保留原来的两个挂载目录。
 
 需要从源码构建镜像时，在项目根目录执行：
 

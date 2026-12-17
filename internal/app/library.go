@@ -593,10 +593,14 @@ func openLibraryStore(file, dir, username, password string) (*Store, error) {
 			s.close()
 		}
 	}()
-	if _, e = s.db.Exec(`ATTACH DATABASE ? AS runtime`, file); e != nil {
+	// Keep runtime errors separate from disposable catalog recovery.
+	connector := runtimeConnector{drv: s.db.Driver(), catalog: indexFile, runtimeFile: file}
+	if e = s.db.Close(); e != nil {
 		return nil, e
 	}
-	if _, e = s.db.Exec(`PRAGMA runtime.journal_mode=WAL; PRAGMA runtime.cache_size=-512;
+	s.db = sql.OpenDB(connector)
+	s.db.SetMaxOpenConns(1)
+	if _, e = s.db.Exec(`PRAGMA runtime.journal_mode=WAL;
  CREATE TABLE IF NOT EXISTS runtime.admins(username TEXT PRIMARY KEY,password TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS runtime.sessions(token TEXT PRIMARY KEY,csrf TEXT NOT NULL,expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS runtime.attempts(ip TEXT NOT NULL,created INTEGER NOT NULL);
